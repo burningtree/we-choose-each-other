@@ -1,6 +1,6 @@
 # We Choose Each Other
 
-[A manifesto for conviviality in the age of artificial intelligence](https://burningtree.github.io/we-choose-each-other/), available in English, Czech, German, Spanish and French.
+[A manifesto for conviviality in the age of artificial intelligence](https://we-choose-each-other.tree.fail/), available in English, Czech, German, Spanish and French.
 
 ## Local preview
 

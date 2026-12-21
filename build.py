@@ -13,7 +13,7 @@ for code in codes:
     lines = path.read_text(encoding="utf-8").strip().splitlines()
     if len(lines) != 24 or not all(lines):
         raise ValueError(f"{path} must contain 24 nonempty lines")
-    for i, count in [(0, 2), (1, 2), (2, 14), (23, 2)]:
+    for i, count in [(0, 2), (1, 2), (2, 15), (23, 2)]:
         if len(lines[i].split("|")) != count:
             raise ValueError(f"{path} line {i + 1} requires {count} fields")
     texts[code] = [
@@ -22,6 +22,7 @@ for code in codes:
 
 
 icons = {
+    "code": '<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>',
     "world": '<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>',
     "down": '<path d="m6 9 6 6 6-6"/>',
     "share": '<path d="M12 15V2m-5 5 5-5 5 5M6.5 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1.5"/>',
@@ -57,7 +58,9 @@ for code, t in texts.items():
         copyT,
         copiedT,
         manual,
+        source,
     ) = t[2].split("|")
+    canonical = "https://we-choose-each-other.tree.fail/" + ("" if code == "en" else files[code])
     links = "".join(
         f'<link rel="alternate" hreflang="{c}" href="{files[c]}">' for c in codes
     )
@@ -83,6 +86,7 @@ for code, t in texts.items():
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{sub}">
 <meta name="theme-color" content="#fff9ed"><meta property="og:title" content="{title}"><meta property="og:description" content="{sub}">
+<link rel="canonical" href="{canonical}"><meta property="og:url" content="{canonical}">
 <link rel="icon" href="symbol.svg">{links}
 <link rel="preload" as="image" href="reach.webp">
 <link rel="preload" as="font" type="font/woff2" href="fonts/newsreader-latin-standard-normal.woff2" crossorigin>
@@ -105,7 +109,12 @@ for code, t in texts.items():
 <div class="prose closing">{closing}</div>
 <blockquote id="quote">{t[-1].split("|")[0]} <em>{t[-1].split("|")[1]}</em></blockquote>
 </article></main>
-<footer><a href="#cover">{top}</a>{mark}<button class="shareBtn">{icon("share")}{send}</button></footer>
+<footer>
+<div class="footerLinks">
+<a href="#cover">{top}</a>
+<a href="https://github.com/burningtree/we-choose-each-other">{icon("code")}{source}</a>
+</div>
+{mark}<button class="shareBtn">{icon("share")}{send}</button></footer>
 <dialog aria-labelledby="shareTitle">
 <button class="close" aria-label="{close}">{icon("close")}</button>{mark}<h2 id="shareTitle">{send}</h2>
 <div class="actions">
