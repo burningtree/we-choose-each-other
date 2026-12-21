@@ -5,7 +5,16 @@ from html import escape
 root = Path(__file__).resolve().parent
 site = root / "dist"
 copytree(root / "static", site, dirs_exist_ok=True)
-codes = ["en", "cs", "de", "es", "fr"]
+site_url = "https://we-choose-each-other.tree.fail/"
+locales = {"en": "en_GB", "cs": "cs_CZ", "de": "de_DE", "es": "es_ES", "fr": "fr_FR"}
+image_alts = {
+    "en": "A blue hand and a red hand reach towards a spark.",
+    "cs": "Modrá a červená ruka se natahují k jiskře.",
+    "de": "Eine blaue und eine rote Hand strecken sich einem Funken entgegen.",
+    "es": "Una mano azul y otra roja se acercan a una chispa.",
+    "fr": "Une main bleue et une main rouge se tendent vers une étincelle.",
+}
+codes = list(locales)
 files = {c: "index.html" if c == "en" else c + ".html" for c in codes}
 texts = {}
 for code in codes:
@@ -60,9 +69,19 @@ for code, t in texts.items():
         manual,
         source,
     ) = t[2].split("|")
-    canonical = "https://we-choose-each-other.tree.fail/" + ("" if code == "en" else files[code])
-    links = "".join(
-        f'<link rel="alternate" hreflang="{c}" href="{files[c]}">' for c in codes
+    canonical = site_url + ("" if code == "en" else files[code])
+    image = f"{site_url}og-{code}.jpg"
+    image_alt = f"{title}. {image_alts[code]}"
+    if not (site / f"og-{code}.jpg").is_file():
+        raise FileNotFoundError(f"Missing cover image for {code}")
+    links = "\n".join(
+        f'<link rel="alternate" hreflang="{c}" href="{site_url}{"" if c == "en" else files[c]}">'
+        for c in codes
+    )
+    alternate_locales = "\n".join(
+        f'<meta property="og:locale:alternate" content="{locale}">'
+        for c, locale in locales.items()
+        if c != code
     )
     menu = "".join(
         f'<a href="{files[c]}" hreflang="{c}" lang="{c}"'
@@ -85,8 +104,27 @@ for code, t in texts.items():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{sub}">
-<meta name="theme-color" content="#fff9ed"><meta property="og:title" content="{title}"><meta property="og:description" content="{sub}">
-<link rel="canonical" href="{canonical}"><meta property="og:url" content="{canonical}">
+<meta name="theme-color" content="#fff9ed">
+<link rel="canonical" href="{canonical}">
+<link rel="license" href="https://creativecommons.org/publicdomain/zero/1.0/">
+<link rel="alternate" hreflang="x-default" href="{site_url}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="We Choose Each Other">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{sub}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:locale" content="{locales[code]}">
+{alternate_locales}
+<meta property="og:image" content="{image}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{image_alt}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{sub}">
+<meta name="twitter:image" content="{image}">
+<meta name="twitter:image:alt" content="{image_alt}">
 <link rel="icon" href="symbol.svg">{links}
 <link rel="preload" as="image" href="reach.webp">
 <link rel="preload" as="font" type="font/woff2" href="fonts/newsreader-latin-standard-normal.woff2" crossorigin>
@@ -113,6 +151,7 @@ for code, t in texts.items():
 <div class="footerLinks">
 <a href="#cover">{top}</a>
 <a href="https://github.com/burningtree/we-choose-each-other">{icon("code")}{source}</a>
+<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.{code}" rel="license">CC0 1.0</a>
 </div>
 {mark}<button class="shareBtn">{icon("share")}{send}</button></footer>
 <dialog aria-labelledby="shareTitle">

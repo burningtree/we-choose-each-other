@@ -1,24 +1,19 @@
 # We Choose Each Other
 
-[A manifesto for conviviality in the age of artificial intelligence](https://we-choose-each-other.tree.fail/), available in English, Czech, German, Spanish and French.
+[![We Choose Each Other. A blue hand and a red hand reach towards a spark.](static/og-en.jpg)](https://we-choose-each-other.tree.fail/)
 
-## Local preview
+[Read in English](https://we-choose-each-other.tree.fail/) · [Česky](https://we-choose-each-other.tree.fail/cs.html) · [Deutsch](https://we-choose-each-other.tree.fail/de.html) · [Español](https://we-choose-each-other.tree.fail/es.html) · [Français](https://we-choose-each-other.tree.fail/fr.html)
 
-Run these commands from the repository root with Python 3.8 or newer.
+You make a song with AI. You pick the words, try dozens of versions and find one that feels like it came straight out of you. You love it. Then you realise you never needed a band. You don’t even need an audience.
 
-```sh
-python3 build.py
-python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
-```
+What happens when we can have a whole world like that?
 
-Open [the local preview](http://127.0.0.1:8000/). Rebuild after editing the source files.
+*We Choose Each Other* is an illustrated manifesto about the pleasure of making things alone and the reasons we might still want company. It offers five ways to keep choosing each other, from leaving a piece of work unfinished for someone else to complete to making places where strangers can meet by accident.
 
-## Editing
+> “I could do this myself. But I’d love to do it with you.”
 
-- The files in `content/` hold the translations. Keep one paragraph per line and preserve the vertical bars separating the cover lines, interface labels and closing quotation.
-- `build.py` generates one HTML page for each language.
-- `static/` contains the scripts, stylesheets, artwork, fonts and font licenses.
+## Take a copy
 
-## Deployment
+The text, translations, illustrations and code are dedicated to the public domain under [CC0 1.0](LICENSE). Translate it, print it, change it or pass it on.
 
-Every push to `main` runs the [Pages workflow](https://github.com/burningtree/we-choose-each-other/actions/workflows/pages.yml). It builds and publishes only `dist/`. You can also run it manually from GitHub Actions.
+The [DM Sans](static/fonts/dm-sans-LICENSE.txt) and [Newsreader](static/fonts/newsreader-LICENSE.txt) fonts retain their SIL Open Font Licenses.
