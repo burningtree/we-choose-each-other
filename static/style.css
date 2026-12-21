@@ -12,14 +12,14 @@ header.scrolled{height:4.6rem;background:var(--paper);box-shadow:0 1px 0 #151b2a
 .mark,.picture{display:block;background:url(vignettes.webp) no-repeat;background-size:300% 200%;mix-blend-mode:multiply}
 .mark{background-size:348% auto;background-position:96.1% 85.4%;width:3.9rem;aspect-ratio:1.46;mask-image:radial-gradient(circle at 34% 50%,#000 46%,transparent 47%),radial-gradient(circle at 66% 50%,#000 46%,transparent 47%)}
 .controls{gap:clamp(1.3rem,2.6vw,3rem)}
-details{position:relative}
+.controls{position:relative}
 summary{list-style:none;gap:.55rem;min-height:44px}
 summary::-webkit-details-marker{display:none}
 summary .icon-down{width:16px;stroke-width:2}
 details[open] .icon-down{transform:rotate(180deg)}
 nav,dialog{background:var(--paper);border:1px solid #151b2a33;border-radius:16px;box-shadow:0 12px 40px #151b2a19;color:var(--ink)}
-nav{position:absolute;right:-1.2rem;top:calc(100% + .7rem);width:12rem;padding:.5rem}
-nav a{padding:.8rem;justify-content:space-between;border-radius:10px}
+nav{position:absolute;right:0;top:calc(100% + .7rem);padding:.5rem;max-width:calc(100vw - 2 * var(--edge));width:14rem;max-height:calc(100dvh - 7rem);overflow-y:auto;overscroll-behavior:contain}
+nav a{min-height:44px;padding:.62rem .8rem;justify-content:space-between;border-radius:10px}
 nav a:hover,.actions>*:hover{background:#151b2a0b}
 nav a[aria-current],summary:hover,.read:hover,footer a:hover{color:var(--blue)}
 .shareBtn{gap:.55rem;border:1.2px solid;border-radius:40px;padding:.68rem 1.35rem;font-weight:500;transition:color .2s,background .2s}
@@ -89,7 +89,6 @@ header,header.scrolled{height:4.5rem;font-size:.91rem}
 .controls{gap:1.1rem}
 summary{gap:.36rem}
 summary .icon-world,.shareBtn svg{width:17px}
-nav{right:-2rem}
 .coverText{top:19%}
 html .coverText p,html:lang(de) .coverText p,html:lang(fr) .coverText p{margin-top:2.6cqh;font-size:clamp(1rem,4.5vw,1.3rem);padding:0 .65rem}
 .print{width:136%;height:93vw;left:-18%;top:65%}
@@ -147,4 +146,39 @@ header{padding-inline:1rem}
 .controls{gap:.7rem}
 header .mark{width:2.45rem}
 .shareBtn{padding-inline:.66rem}
+}
+
+/* Script-specific typography */
+html:lang(uk){--serif:Lora,Georgia,serif}
+html:lang(zh){--serif:"Noto Serif SC","Songti SC",serif}
+html:lang(ja){--serif:"Noto Serif JP","Hiragino Mincho ProN",serif}
+html:lang(ko){--serif:"Noto Serif KR","AppleMyungjo",serif;word-break:keep-all;overflow-wrap:anywhere}
+nav a:lang(zh){font-family:system-ui,"Noto Serif SC",sans-serif}
+nav a:lang(ja){font-family:system-ui,"Noto Serif JP",sans-serif}
+nav a:lang(ko){font-family:system-ui,"Noto Serif KR",sans-serif}
+html:is(:lang(ja),:lang(zh),:lang(ko)){--sans:system-ui,var(--serif)}
+html:is(:lang(ja),:lang(zh),:lang(ko)) :is(h1,h2,#intro2,blockquote,em){font-style:normal;letter-spacing:0;line-height:1.32}
+html:is(:lang(ja),:lang(zh),:lang(ko)) :is(.prose,section p){line-height:1.85;letter-spacing:.01em}
+html:is(:lang(ja),:lang(zh),:lang(ko)) .prose:first-child p:first-child::first-letter{font:inherit;float:none;margin:0}
+html:is(:lang(ja),:lang(zh),:lang(ko)) h1 em{font-weight:500}
+@media screen{
+ html:lang(pt) h1{font-size:min(14.2cqh,12.7vw);line-height:.98}
+ html:lang(uk) h1{font-size:min(12.3cqh,12.45vw);line-height:1.11}
+ html:is(:lang(zh),:lang(ja),:lang(ko)) h1{font-size:min(11.6cqh,15vw);line-height:1.13}
+ html:is(:lang(zh),:lang(ja),:lang(ko)) h1 em{line-height:1.13}
+ html:lang(ko) h1{font-size:min(11.6cqh,12.7vw)}
+ html:is(:lang(ja),:lang(zh),:lang(ko),:lang(uk)) .coverText p{margin-top:2.6cqh}
+ html:is(:lang(pt),:lang(uk)) .coverText p{font-size:clamp(1rem,min(2.35cqh,1.52vw),1.75rem)}
+}
+@media screen and (max-width:680px){
+ html:is(:lang(pt),:lang(uk)) .coverText p{font-size:clamp(.98rem,4.4vw,1.28rem)}
+ html:is(:lang(uk),:lang(pt)) .controls{gap:.8rem}
+ html:is(:lang(uk),:lang(pt)) .shareBtn{padding-inline:.72rem}
+ html:is(:lang(uk),:lang(pt)) .footerLinks{justify-content:center;gap:0 1rem}
+}
+@media screen and (max-width:410px){
+ html:is(:lang(uk),:lang(pt)) summary .icon-world{display:none}
+}
+@media screen and (max-width:370px){
+ html:is(:lang(uk),:lang(pt)) header .shareBtn svg{display:none}
 }

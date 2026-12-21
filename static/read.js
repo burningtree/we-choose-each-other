@@ -23,7 +23,7 @@ const url = location.href.split(/[?#]/)[0]
 const offline = location.protocol === 'file:'
 $('#link').hidden = offline
 function manifesto() {
-  return [document.title, $('.coverText p').innerText.replaceAll('\n',' '), ...Array.from(document.querySelectorAll('article p, article h2, blockquote'), el=>el.textContent)].join('\n\n')
+  return [document.title, $('meta[name=description]').content, ...Array.from(document.querySelectorAll('article p, article h2, blockquote'), el=>el.textContent)].join('\n\n')
 }
 $('#email').href='mailto:?subject='+encodeURIComponent(document.title)+'&body='+encodeURIComponent(offline ? manifesto() : $('meta[name=description]').content+'\n\n'+url)
 document.querySelectorAll('.shareBtn').forEach(el=>el.addEventListener('click',()=>{

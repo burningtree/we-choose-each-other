@@ -6,8 +6,32 @@ root = Path(__file__).resolve().parent
 site = root / "dist"
 copytree(root / "static", site, dirs_exist_ok=True)
 site_url = "https://we-choose-each-other.tree.fail/"
-locales = {"en": "en_GB", "cs": "cs_CZ", "de": "de_DE", "es": "es_ES", "fr": "fr_FR"}
+locales = {
+    "en": "en_GB",
+    "cs": "cs_CZ",
+    "de": "de_DE",
+    "es": "es_ES",
+    "fr": "fr_FR",
+    "uk": "uk_UA",
+    "zh": "zh_CN",
+    "ko": "ko_KR",
+    "ja": "ja_JP",
+    "pt": "pt_BR",
+}
+language_tags = {"zh": "zh-Hans", "pt": "pt-BR"}
+deeds = {"zh": "zh-hans", "pt": "pt-br"}
+cover_fonts = {
+    "uk": "lora-cyrillic-wght-normal",
+    "zh": "NotoSerifSC",
+    "ja": "NotoSerifJP",
+    "ko": "NotoSerifKR",
+}
 image_alts = {
+    "uk": "Синя й червона руки тягнуться до іскри.",
+    "zh": "一只蓝色的手和一只红色的手伸向一颗火花。",
+    "ko": "파란 손과 빨간 손이 작은 불꽃을 향해 뻗어 있습니다.",
+    "ja": "青い手と赤い手が、小さな光に向かって伸びている。",
+    "pt": "Uma mão azul e outra vermelha se estendem em direção a uma faísca.",
     "en": "A blue hand and a red hand reach towards a spark.",
     "cs": "Modrá a červená ruka se natahují k jiskře.",
     "de": "Eine blaue und eine rote Hand strecken sich einem Funken entgegen.",
@@ -50,8 +74,11 @@ def icon(name):
 
 mark = '<span class="mark" aria-hidden="true"></span>'
 for code, t in texts.items():
-    title = t[0].replace("|", " ")
-    sub = t[1].replace("|", " ")
+    tag = language_tags.get(code, code)
+    joiner = "" if code in ("zh", "ja") else " "
+    title = t[0].replace("|", joiner)
+    sub = t[1].replace("|", joiner)
+    cover_font = cover_fonts.get(code, "newsreader-latin-standard-normal")
     (
         lang,
         language,
@@ -71,11 +98,11 @@ for code, t in texts.items():
     ) = t[2].split("|")
     canonical = site_url + ("" if code == "en" else files[code])
     image = f"{site_url}og-{code}.jpg"
-    image_alt = f"{title}. {image_alts[code]}"
+    image_alt = title + ("。" if not joiner else ". ") + image_alts[code]
     if not (site / f"og-{code}.jpg").is_file():
         raise FileNotFoundError(f"Missing cover image for {code}")
     links = "\n".join(
-        f'<link rel="alternate" hreflang="{c}" href="{site_url}{"" if c == "en" else files[c]}">'
+        f'<link rel="alternate" hreflang="{language_tags.get(c, c)}" href="{site_url}{"" if c == "en" else files[c]}">'
         for c in codes
     )
     alternate_locales = "\n".join(
@@ -84,7 +111,7 @@ for code, t in texts.items():
         if c != code
     )
     menu = "".join(
-        f'<a href="{files[c]}" hreflang="{c}" lang="{c}"'
+        f'<a href="{files[c]}" hreflang="{language_tags.get(c, c)}" lang="{language_tags.get(c, c)}"'
         + (' aria-current="page"' if c == code else "")
         + ">"
         + texts[c][2].split("|")[0]
@@ -100,7 +127,7 @@ for code, t in texts.items():
     )
     closing = "".join(f'<p id="closing{i}">{x}</p>' for i, x in enumerate(t[19:23]))
     html = f'''<!DOCTYPE html>
-<html lang="{code}"><head>
+<html lang="{tag}"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{sub}">
@@ -127,17 +154,17 @@ for code, t in texts.items():
 <meta name="twitter:image:alt" content="{image_alt}">
 <link rel="icon" href="symbol.svg">{links}
 <link rel="preload" as="image" href="reach.webp">
-<link rel="preload" as="font" type="font/woff2" href="fonts/newsreader-latin-standard-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/{cover_font}.woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"><script src="read.js" defer></script>
 </head><body>
 <header><a class="home" aria-label="{top}" href="#cover">{mark}</a>
-<div class="controls"><details><summary aria-label="{language} · {lang}">{icon("world")}{lang}{icon("down")}</summary><nav aria-label="{language}">{menu}</nav></details>{sharebtn}</div>
+<div class="controls"><details><summary aria-label="{language} · {lang}">{icon("world")}<span>{"Português" if code == "pt" else lang}</span>{icon("down")}</summary><nav aria-label="{language}">{menu}</nav></details>{sharebtn}</div>
 <div class="progress"></div></header>
 <main>
 <div id="cover">
 <div class="print"><img src="reach.webp" alt="" fetchpriority="high"></div>
 <div class="coverText">
-<h1>{t[0].split("|")[0]} <em>{t[0].split("|")[1]}</em></h1>
+<h1>{t[0].split("|")[0]}{joiner}<em>{t[0].split("|")[1]}</em></h1>
 <p>{t[1].replace("|", "<br>")}</p></div>
 <a class="read" href="#manifesto">{read}{icon("down")}</a>
 </div>
@@ -145,13 +172,13 @@ for code, t in texts.items():
 <div class="prose">{intro}</div>
 <div class="chapters">{chapters}</div>
 <div class="prose closing">{closing}</div>
-<blockquote id="quote">{t[-1].split("|")[0]} <em>{t[-1].split("|")[1]}</em></blockquote>
+<blockquote id="quote">{t[-1].split("|")[0]}{joiner}<em>{t[-1].split("|")[1]}</em></blockquote>
 </article></main>
 <footer>
 <div class="footerLinks">
 <a href="#cover">{top}</a>
 <a href="https://github.com/burningtree/we-choose-each-other">{icon("code")}{source}</a>
-<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.{code}" rel="license">CC0 1.0</a>
+<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.{deeds.get(code, code)}" rel="license">CC0 1.0</a>
 </div>
 {mark}<button class="shareBtn">{icon("share")}{send}</button></footer>
 <dialog aria-labelledby="shareTitle">
