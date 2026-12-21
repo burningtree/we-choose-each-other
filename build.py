@@ -17,16 +17,31 @@ locales = {
     "ko": "ko_KR",
     "ja": "ja_JP",
     "pt": "pt_BR",
+    "hi": "hi_IN",
+    "ar": "ar_SA",
+    "bn": "bn_BD",
+    "id": "id_ID",
+    "ur": "ur_PK",
 }
 language_tags = {"zh": "zh-Hans", "pt": "pt-BR"}
-deeds = {"zh": "zh-hans", "pt": "pt-br"}
+deeds = {"zh": "zh-hans", "pt": "pt-br", "ur": None}
+short_names = {"pt": "Português", "id": "Indonesia"}
 cover_fonts = {
     "uk": "lora-cyrillic-wght-normal",
     "zh": "NotoSerifSC",
     "ja": "NotoSerifJP",
     "ko": "NotoSerifKR",
+    "hi": "NotoSerifDevanagari",
+    "ar": "NotoNaskhArabic",
+    "bn": "NotoSerifBengali",
+    "ur": "NotoNastaliqUrdu",
 }
 image_alts = {
+    "hi": "एक नीला और एक लाल हाथ एक चिंगारी की ओर बढ़ रहे हैं।",
+    "ar": "يد زرقاء وأخرى حمراء تمتدان نحو شرارة.",
+    "bn": "একটি নীল আর একটি লাল হাত একটি স্ফুলিঙ্গের দিকে এগিয়ে যাচ্ছে।",
+    "id": "Satu tangan biru dan satu tangan merah terulur ke arah percikan cahaya.",
+    "ur": "ایک نیلا اور ایک سرخ ہاتھ ایک چنگاری کی طرف بڑھ رہے ہیں۔",
     "uk": "Синя й червона руки тягнуться до іскри.",
     "zh": "一只蓝色的手和一只红色的手伸向一颗火花。",
     "ko": "파란 손과 빨간 손이 작은 불꽃을 향해 뻗어 있습니다.",
@@ -75,6 +90,11 @@ def icon(name):
 mark = '<span class="mark" aria-hidden="true"></span>'
 for code, t in texts.items():
     tag = language_tags.get(code, code)
+    direction = "rtl" if code in ("ar", "ur") else "ltr"
+    deed = deeds.get(code, code)
+    license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+    if deed:
+        license_url += f"deed.{deed}"
     joiner = "" if code in ("zh", "ja") else " "
     title = t[0].replace("|", joiner)
     sub = t[1].replace("|", joiner)
@@ -98,7 +118,8 @@ for code, t in texts.items():
     ) = t[2].split("|")
     canonical = site_url + ("" if code == "en" else files[code])
     image = f"{site_url}og-{code}.jpg"
-    image_alt = title + ("。" if not joiner else ". ") + image_alts[code]
+    stop = {"hi": "। ", "bn": "। ", "ur": "۔ "}.get(code, ". " if joiner else "。")
+    image_alt = title + stop + image_alts[code]
     if not (site / f"og-{code}.jpg").is_file():
         raise FileNotFoundError(f"Missing cover image for {code}")
     links = "\n".join(
@@ -113,8 +134,9 @@ for code, t in texts.items():
     menu = "".join(
         f'<a href="{files[c]}" hreflang="{language_tags.get(c, c)}" lang="{language_tags.get(c, c)}"'
         + (' aria-current="page"' if c == code else "")
-        + ">"
+        + "><bdi>"
         + texts[c][2].split("|")[0]
+        + "</bdi>"
         + (icon("check") if c == code else "")
         + "</a>"
         for c in codes
@@ -122,12 +144,12 @@ for code, t in texts.items():
     sharebtn = f'<button class="shareBtn" aria-haspopup="dialog">{icon("share")}{share}</button>'
     intro = "".join(f'<p id="intro{i}">{x}</p>' for i, x in enumerate(t[3:9]))
     chapters = "".join(
-        f'<section id="p{i + 1}"><div class="picture" aria-hidden="true"></div><div><h2><span>{n}.</span> {t[9 + 2 * i]}</h2><p>{t[10 + 2 * i]}</p></div></section>'
+        f'<section id="p{i + 1}"><div class="picture" aria-hidden="true"></div><div><h2><span dir="ltr">{n}.</span> {t[9 + 2 * i]}</h2><p>{t[10 + 2 * i]}</p></div></section>'
         for i, n in enumerate(["I", "II", "III", "IV", "V"])
     )
     closing = "".join(f'<p id="closing{i}">{x}</p>' for i, x in enumerate(t[19:23]))
     html = f'''<!DOCTYPE html>
-<html lang="{tag}"><head>
+<html lang="{tag}" dir="{direction}"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{sub}">
@@ -158,7 +180,7 @@ for code, t in texts.items():
 <link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"><script src="read.js" defer></script>
 </head><body>
 <header><a class="home" aria-label="{top}" href="#cover">{mark}</a>
-<div class="controls"><details><summary aria-label="{language} · {lang}">{icon("world")}<span>{"Português" if code == "pt" else lang}</span>{icon("down")}</summary><nav aria-label="{language}">{menu}</nav></details>{sharebtn}</div>
+<div class="controls"><details><summary aria-label="{language} · {lang}">{icon("world")}<span>{short_names.get(code, lang)}</span>{icon("down")}</summary><nav aria-label="{language}">{menu}</nav></details>{sharebtn}</div>
 <div class="progress"></div></header>
 <main>
 <div id="cover">
@@ -178,7 +200,7 @@ for code, t in texts.items():
 <div class="footerLinks">
 <a href="#cover">{top}</a>
 <a href="https://github.com/burningtree/we-choose-each-other">{icon("code")}{source}</a>
-<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.{deeds.get(code, code)}" rel="license">CC0 1.0</a>
+<a href="{license_url}" dir="ltr" rel="license">CC0 1.0</a>
 </div>
 {mark}<button class="shareBtn">{icon("share")}{send}</button></footer>
 <dialog aria-labelledby="shareTitle">
@@ -189,6 +211,6 @@ for code, t in texts.items():
 <a id="email" href="mailto:">{icon("mail")}{mail}</a>
 <button id="paper">{icon("print")}{pr}</button>
 </div>
-<label hidden>{manual}<textarea readonly></textarea></label><span role="status"></span></dialog>
+<label hidden>{manual}<textarea dir="auto" readonly></textarea></label><span role="status"></span></dialog>
 </body></html>'''
     (site / files[code]).write_text(html, encoding="utf-8")

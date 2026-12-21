@@ -18,7 +18,7 @@ summary::-webkit-details-marker{display:none}
 summary .icon-down{width:16px;stroke-width:2}
 details[open] .icon-down{transform:rotate(180deg)}
 nav,dialog{background:var(--paper);border:1px solid #151b2a33;border-radius:16px;box-shadow:0 12px 40px #151b2a19;color:var(--ink)}
-nav{position:absolute;right:0;top:calc(100% + .7rem);padding:.5rem;max-width:calc(100vw - 2 * var(--edge));width:14rem;max-height:calc(100dvh - 7rem);overflow-y:auto;overscroll-behavior:contain}
+nav{position:absolute;inset-inline-end:0;top:calc(100% + .7rem);padding:.5rem;max-width:calc(100vw - 2 * var(--edge));width:26rem;max-height:calc(100dvh - 7rem);overflow-y:auto;overscroll-behavior:contain}
 nav a{min-height:44px;padding:.62rem .8rem;justify-content:space-between;border-radius:10px}
 nav a:hover,.actions>*:hover{background:#151b2a0b}
 nav a[aria-current],summary:hover,.read:hover,footer a:hover{color:var(--blue)}
@@ -42,7 +42,7 @@ h1 em{letter-spacing:-.035em}
 article{padding:7rem var(--edge) 8rem}
 .prose{max-width:43rem;margin:auto;font:400 clamp(1.38rem,2vw,1.65rem)/1.5 var(--serif);letter-spacing:-.012em}
 .prose p+p{margin-top:1.25em}
-.prose:first-child p:first-child::first-letter{font:460 3.6em/.83 var(--serif);color:var(--blue);float:left;margin:.07em .09em 0 0}
+:where(html:not(:lang(hi),:lang(bn),:lang(ar),:lang(ur))) .prose:first-child p:first-child::first-letter{font:460 3.6em/.83 var(--serif);color:var(--blue);float:left;margin:.07em .09em 0 0}
 #intro2,blockquote{margin:1.25em -10%;color:var(--blue);font:italic 425 clamp(2.15rem,4.2vw,3.9rem)/1.1 var(--serif);text-align:center;letter-spacing:-.02em;text-wrap:balance}
 .chapters{margin:7rem auto;max-width:66rem;border-bottom:1px solid #151b2a40}
 section{display:grid;align-items:center;grid-template-columns:40% 53%;gap:7%;padding:4.5rem 0;border-top:1px solid #151b2a40}
@@ -68,7 +68,7 @@ dialog::backdrop{background:#14172d60}
 body:has(dialog[open]){overflow:hidden}
 dialog .mark{margin:auto;width:3.4rem}
 dialog h2{font-size:2.3rem;margin:1.3rem auto}
-.close{position:absolute;right:.6rem;top:.6rem;width:44px;height:44px}
+.close{position:absolute;inset-inline-end:.6rem;top:.6rem;width:44px;height:44px}
 .actions>*{gap:1rem;width:100%;padding:.9rem;font-weight:500;border-top:1px solid #151b2a33}
 [hidden]{display:none!important}
 textarea{width:100%;height:6rem}
@@ -172,13 +172,47 @@ html:is(:lang(ja),:lang(zh),:lang(ko)) h1 em{font-weight:500}
 }
 @media screen and (max-width:680px){
  html:is(:lang(pt),:lang(uk)) .coverText p{font-size:clamp(.98rem,4.4vw,1.28rem)}
- html:is(:lang(uk),:lang(pt)) .controls{gap:.8rem}
- html:is(:lang(uk),:lang(pt)) .shareBtn{padding-inline:.72rem}
- html:is(:lang(uk),:lang(pt)) .footerLinks{justify-content:center;gap:0 1rem}
+ html:is(:lang(uk),:lang(pt),:lang(id)) .controls{gap:.8rem}
+ html:is(:lang(uk),:lang(pt),:lang(id)) .shareBtn{padding-inline:.72rem}
+ html:is(:lang(uk),:lang(pt),:lang(id)) .footerLinks{justify-content:center;gap:0 1rem}
 }
 @media screen and (max-width:410px){
- html:is(:lang(uk),:lang(pt)) summary .icon-world{display:none}
+ html:is(:lang(uk),:lang(pt),:lang(id)) summary .icon-world{display:none}
 }
 @media screen and (max-width:370px){
- html:is(:lang(uk),:lang(pt)) header .shareBtn svg{display:none}
+ html:is(:lang(uk),:lang(pt),:lang(id)) header .shareBtn svg{display:none}
+}
+
+details[open] nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+nav{font:500 1rem/1.35 "DM Sans Variable",system-ui,sans-serif}
+nav svg{flex-shrink:0}
+@media(max-width:460px){
+ nav{font-size:.875rem}
+ nav a{padding:.45rem}
+}
+nav a:lang(hi){font-family:system-ui,"Noto Serif Devanagari",serif}
+nav a:lang(bn){font-family:system-ui,"Noto Serif Bengali",serif}
+nav a:is(:lang(ar),:lang(ur)){font-family:"Noto Naskh Arabic",serif;font-size:1.15rem;line-height:1.35}
+[dir=rtl] .progress{transform-origin:right}
+[dir=rtl] h2 span{text-align:right}
+html:lang(hi){--serif:"Noto Serif Devanagari",serif}
+html:lang(bn){--serif:"Noto Serif Bengali",serif}
+html:is(:lang(hi),:lang(bn)){--sans:system-ui,var(--serif)}
+html:lang(ar){--serif:"Noto Naskh Arabic",serif}
+html:lang(ur){--serif:"Noto Nastaliq Urdu",serif}
+html[dir=rtl]{--sans:"Noto Naskh Arabic",serif}
+html:is(:lang(hi),:lang(bn),:lang(ar),:lang(ur)) :is(h1,h2,em,blockquote,#intro2,.prose,p,.read){font-style:normal;letter-spacing:normal}
+html:is(:lang(hi),:lang(bn),:lang(ar),:lang(ur)) :is(h2,blockquote,#intro2,.coverText p){line-height:1.4}
+html:is(:lang(hi),:lang(bn),:lang(ar),:lang(ur)) :is(.prose,section p){line-height:1.85}
+html[dir=rtl] :is(header,footer,.read,.actions){font-size:1.18rem;line-height:1.4}
+html:lang(ur) :is(h2,blockquote,#intro2){line-height:2;font-size:clamp(1.7rem,3.3vw,3rem)}
+html:lang(ur) .prose{line-height:2.5}
+html:lang(ur) h2 span{line-height:1.2;font-family:Georgia,serif}
+@media screen{
+ html:lang(id) h1{font-size:min(14.5cqh,13vw);line-height:.98}
+ html:is(:lang(hi),:lang(bn)) h1{font-size:min(11.2cqh,14vw);line-height:1.22}
+ html:lang(ar) h1{font-size:min(12.6cqh,17vw);line-height:1.14}
+ html:lang(ur) h1{font-size:min(7.7cqh,10.8vw);line-height:1.86}
+ html[dir=rtl] .coverText p{font-size:clamp(1.23rem,min(3cqh,2.1vw),2.5rem)}
+ html:is(:lang(hi),:lang(bn),:lang(ar),:lang(ur)) .coverText p{margin-top:2cqh}
 }
